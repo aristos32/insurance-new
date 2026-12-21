@@ -40,6 +40,42 @@ php artisan serve
 - MySQL 8.4 (compatible with RDS MySQL 8.0 / 8.4)
 - Blade + Bootstrap 5
 - Docker Compose (PHP Apache + MySQL)
+- PHPUnit 12
+
+## Testing
+
+The running app uses MySQL. Tests do **not**. `phpunit.xml` forces SQLite `:memory:` so a test run cannot read or change `onlinfi7_officekaterina`.
+
+That matters in Docker: `compose.yaml` injects `DB_CONNECTION=mysql` into the app container. PHPUnit must override both process env and `$_SERVER`, because Laravel reads `$_SERVER` first. The `<env force="true">` and `<server>` entries in `phpunit.xml` do that.
+
+### Run
+
+With Docker:
+
+```bash
+docker compose exec app php artisan test
+docker compose exec app php artisan test --testsuite=Unit
+docker compose exec app php artisan test --testsuite=Feature
+docker compose exec app php artisan test --filter=LoginTest
+```
+
+Without Docker (needs `pdo_sqlite`):
+
+```bash
+php artisan test
+# or
+composer test
+```
+
+
+### What is covered today
+
+- `LegacyCompatibleHasherTest`: MD5 hashes still verify and are marked for rehash; bcrypt hashes verify and are left alone
+- `CreatesLegacySchemaTest`: the SQLite helper creates the tables and the post-dump columns (`password`, `role`, `owner.id`, …)
+- `LoginTest`: guests visiting `/` are redirected to `/login`; `GET /login` returns 200. It does not submit a username and password
+- `LocaleTest`: Greek default, English cookie switch, unknown locale rejected, English/Greek lang files share the same keys
+
+Feature tests call the app in-process (`$this->get('/login')`). They do not open a browser or hit http://localhost:8081.
 
 ## How the database is set up
 
