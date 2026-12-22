@@ -72,7 +72,7 @@ composer test
 
 - `LegacyCompatibleHasherTest`: MD5 hashes still verify and are marked for rehash; bcrypt hashes verify and are left alone
 - `CreatesLegacySchemaTest`: the SQLite helper creates the tables and the post-dump columns (`password`, `role`, `owner.id`, …)
-- `LoginTest`: guests visiting `/` are redirected to `/login`; `GET /login` returns 200. It does not submit a username and password
+- `LoginTest`: guests visiting `/` are redirected to `/login`; `GET /login` returns 200; valid legacy MD5 credentials authenticate an office user, reset failed attempts, and upgrade the password to bcrypt
 - `LocaleTest`: Greek default, English cookie switch, unknown locale rejected, English/Greek lang files share the same keys
 
 Feature tests call the app in-process (`$this->get('/login')`). They do not open a browser or hit http://localhost:8081.
