@@ -23,9 +23,9 @@ use RuntimeException;
 trait CreatesLegacySchema
 {
     /**
-     * Drop and recreate the five tables used by the first unit-test slice.
+     * Drop and recreate the six tables used by the first unit-test slice.
      *
-     * Order matters: child tables (sale, transaction) are dropped first so
+     * Order matters: child tables (sale, transaction, claims) are dropped first so
      * foreign keys do not block the drop. They are created in parent-first
      * order for the same reason.
      */
@@ -35,6 +35,7 @@ trait CreatesLegacySchema
 
         Schema::dropIfExists('transaction');
         Schema::dropIfExists('sale');
+        Schema::dropIfExists('claims');
         Schema::dropIfExists('history');
         Schema::dropIfExists('owner');
         Schema::dropIfExists('systemuser');
@@ -42,6 +43,7 @@ trait CreatesLegacySchema
         $this->createSystemUserTable();
         $this->createOwnerTable();
         $this->createSaleTable();
+        $this->createClaimsTable();
         $this->createTransactionTable();
         $this->createHistoryTable();
     }
@@ -94,6 +96,23 @@ trait CreatesLegacySchema
             $table->string('email', 50);
             $table->dateTime('birthDate')->nullable();
             $table->dateTime('licenseIssueDate')->nullable();
+        });
+    }
+
+    /**
+     * Claims table for insurance claims.
+     */
+    private function createClaimsTable(): void
+    {
+        Schema::create('claims', function ($table) {
+            $table->increments('id');
+            $table->string('stateId', 20);
+            $table->foreign('stateId')->references('stateId')->on('owner')->cascadeOnDelete();
+            $table->string('title', 100)->nullable();
+            $table->string('description', 255)->nullable();
+            $table->date('date')->nullable();
+            $table->string('status', 20)->nullable();
+            $table->timestamps();
         });
     }
 
