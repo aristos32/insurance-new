@@ -20,6 +20,18 @@
         .btn-primary:hover { background: #095c5f; border-color: #095c5f; }
         .table thead { background: #e8eef0; }
         .stat { font-size: 1.75rem; font-weight: 700; color: var(--crm-navy); }
+        .dash-bars { display: flex; flex-direction: column; gap: .55rem; }
+        .dash-bar-row { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr 2.5rem; gap: .5rem; align-items: center; }
+        .dash-bar-label { font-size: .85rem; color: #4b5c66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dash-bar-track { background: #e8eef0; border-radius: 999px; height: .65rem; overflow: hidden; }
+        .dash-bar-fill { background: var(--crm-teal); height: 100%; border-radius: 999px; }
+        .dash-bar-count { font-size: .85rem; font-weight: 600; text-align: right; color: var(--crm-navy); }
+        .dash-cols { display: flex; align-items: flex-end; gap: .4rem; min-height: 11rem; }
+        .dash-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+        .dash-col-count { font-size: .7rem; color: #4b5c66; }
+        .dash-col-track { width: 100%; height: 8rem; display: flex; align-items: flex-end; background: #e8eef0; border-radius: .35rem .35rem 0 0; }
+        .dash-col-fill { width: 100%; background: var(--crm-teal); border-radius: .35rem .35rem 0 0; min-height: 0; }
+        .dash-col-label { font-size: .7rem; color: #4b5c66; text-align: center; }
     </style>
 </head>
 <body>
