@@ -19,6 +19,60 @@ Open http://localhost:8081 and sign in with an existing office account (`kat`, `
 
 Local Database(dbeaver):# DB_HOST=localhost / DB_DATABASE=onlinfi7_officekaterina / DB_USERNAME / DB_PASSWORD
 
+## Staging on a server (Docker)
+
+Staging uses the same two containers as local development: the Laravel app and MySQL 8.4. The difference is the image. `compose.staging.yaml` builds the `production` Dockerfile stage, which copies the code into the image and runs `composer install --no-dev`. The source tree is not bind-mounted. MySQL stays on the same host for now; `DB_HOST` can later point at a separate database.
+
+On the server you need Docker, Compose, this repository, and the dump file. The dump is gitignored, so copy it separately.
+
+```bash
+git clone git@github.com:aristos32/insurance-new.git
+cd insurance-new
+# copy docker/mysql/dbdump.db onto the server
+
+cp .env.staging.example .env
+# set APP_URL, DB_PASSWORD, MYSQL_ROOT_PASSWORD
+# keep DB_USERNAME=insurance (the init SQL grants that user)
+# keep DB_HOST=database while MySQL is in this Compose stack
+
+# Compose reads `.env` on the host. Generate APP_KEY before the first start.
+docker compose -f compose.staging.yaml build
+docker compose -f compose.staging.yaml run --rm --no-deps --entrypoint php app artisan key:generate --show
+# paste the printed base64:... value into APP_KEY= in .env
+
+docker compose -f compose.staging.yaml up -d
+```
+
+The staging entrypoint caches config on boot and refuses to start without `APP_KEY`.
+
+Open `http://SERVER_IP` (or the host in `APP_URL`) and sign in with an office account. Put HTTPS in front of port 80 before real office testing, then set `APP_URL=https://...` and `SESSION_SECURE_COOKIE=true`.
+
+MySQL is not published on a public port. Init scripts run only when `staging_mysql_data` is empty, same as local. To reload the dump:
+
+```bash
+docker compose -f compose.staging.yaml down -v
+docker compose -f compose.staging.yaml up -d --build
+```
+
+Later deploys:
+
+```bash
+git pull
+docker compose -f compose.staging.yaml up -d --build
+```
+
+If you change `.env`, recreate the app container so Compose reloads it:
+
+```bash
+docker compose -f compose.staging.yaml up -d --force-recreate app
+```
+
+To move MySQL off this machine later, set `DB_HOST` (and RDS SSL variables if needed) in `.env`, then start only the app:
+
+```bash
+docker compose -f compose.staging.yaml up -d --build --no-deps app
+```
+
 ## Local development (without Docker)
 
 Requirements: PHP 8.2+, Composer, MySQL 8.x, extensions `pdo_mysql`, `mbstring`, `intl`, `zip`.
