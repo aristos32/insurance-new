@@ -88,6 +88,8 @@ GitHub Actions runs this on every pull request and on pushes to `main`. The PHP 
 - `LegacyCompatibleHasherTest`: MD5 hashes still verify and are marked for rehash; bcrypt hashes verify and are left alone
 - `CreatesLegacySchemaTest`: the SQLite helper creates the tables and the post-dump columns (`password`, `role`, `owner.id`, …)
 - `LoginTest`: guests visiting `/` are redirected to `/login`; `GET /login` returns 200; valid legacy MD5 credentials authenticate an office user, reset failed attempts, and upgrade the password to bcrypt
+- `LogoutTest`: guests cannot open protected pages; a logged-in user can log out and loses access afterwards
+- `AuthorizationTest`: an employee can open `/owners` and `/sales`; an employee cannot open `/users`; a suspended or non-office user cannot log in or stay in
 - `LocaleTest`: Greek default, English cookie switch, unknown locale rejected, English/Greek lang files share the same keys
 
 Feature tests call the app in-process (`$this->get('/login')`). They do not open a browser or hit http://localhost:8081.

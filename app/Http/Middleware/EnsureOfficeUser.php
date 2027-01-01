@@ -17,6 +17,10 @@ class EnsureOfficeUser
             abort(403, __('auth.inactive'));
         }
 
+        if (! $user->isOfficeUser()) {
+            abort(403, __('auth.forbidden'));
+        }
+
         $minimum = UserRole::from($minimumRole);
 
         if (! $user->roleEnum()->atLeast($minimum)) {
