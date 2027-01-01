@@ -67,6 +67,21 @@ php artisan test
 composer test
 ```
 
+### Quality checks
+
+Run the same PHP checks that CI runs:
+
+```bash
+composer quality
+```
+
+That command runs `pint --test` (code style, no files changed) and then `composer test`. To auto-fix style locally:
+
+```bash
+composer pint
+```
+
+GitHub Actions runs this on every pull request and on pushes to `main`. The PHP job uses SQLite in memory, same as local tests. A second job installs npm packages from `package-lock.json` and runs `npm run build`.
 
 ### What is covered today
 

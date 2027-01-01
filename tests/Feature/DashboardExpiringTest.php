@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\SystemUser;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\App;
-use Tests\TestCase;
+use Illuminate\Support\Facades\Hash;
 use Tests\Support\CreatesLegacySchema;
+use Tests\TestCase;
 
 class DashboardExpiringTest extends TestCase
 {
