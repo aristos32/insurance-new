@@ -148,6 +148,7 @@ GitHub Actions runs this on every pull request and on pushes to `main`. The PHP 
 - `SaleTest`: create/view a motor contract with vehicle and opening debit; reject unknown owner
 - `TransactionTest` / `TransactionServiceTest`: running remainder = previous + debit - credit
 - `ClaimAndNoteTest`: record and delete a claim and a note
+- `DashboardTest`: live totals, charts, unpaid remainder, and contracts due soon
 - `ReportTest`: expiring contracts, unpaid balances, production totals
 - `UserManagementTest`: administrator can create a user and cannot delete their own account
 - `LocaleTest`: Greek default, English cookie switch, unknown locale rejected, English/Greek lang files share the same keys
