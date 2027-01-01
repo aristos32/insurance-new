@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.4-apache AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libzip-dev libicu-dev \
@@ -18,3 +18,17 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
 
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
+
+FROM base AS dev
+
+FROM base AS production
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
+
+COPY . .
+
+RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && php artisan package:discover --ansi \
+    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
