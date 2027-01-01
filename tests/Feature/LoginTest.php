@@ -61,4 +61,52 @@ class LoginTest extends TestCase
         // Assert that the password is correct
         $this->assertTrue(Hash::check('secret', (string) $user->getAuthPassword()));
     }
+
+    public function test_invalid_password_is_rejected(): void
+    {
+        SystemUser::create([
+            'username' => 'office.user',
+            'password' => md5('secret'),
+            'role' => UserRole::Employee->value,
+            'status' => 'ACTIVE',
+            'productType' => 'OFFICE',
+            'email' => 'office.user@example.com',
+            'consecutiveFailLoginAttempts' => 0,
+        ]);
+
+        $this->from('/login')
+            ->post('/login', [
+                'username' => 'office.user',
+                'password' => 'wrong',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
+    public function test_three_failed_logins_suspend_the_account(): void
+    {
+        $user = SystemUser::create([
+            'username' => 'office.user',
+            'password' => md5('secret'),
+            'role' => UserRole::Employee->value,
+            'status' => 'ACTIVE',
+            'productType' => 'OFFICE',
+            'email' => 'office.user@example.com',
+            'consecutiveFailLoginAttempts' => 0,
+        ]);
+
+        foreach (range(1, 3) as $attempt) {
+            $this->from('/login')->post('/login', [
+                'username' => 'office.user',
+                'password' => 'wrong',
+            ]);
+        }
+
+        $user->refresh();
+        $this->assertSame('SUSPENDED', $user->status);
+        $this->assertSame(3, $user->consecutiveFailLoginAttempts);
+        $this->assertGuest();
+    }
 }
