@@ -15,9 +15,13 @@ class CreatesLegacySchemaTest extends DatabaseTestCase
     {
         $this->assertTrue(Schema::hasTable('systemuser'));
         $this->assertTrue(Schema::hasTable('owner'));
+        $this->assertTrue(Schema::hasTable('owneraddress'));
         $this->assertTrue(Schema::hasTable('sale'));
+        $this->assertTrue(Schema::hasTable('claims'));
+        $this->assertTrue(Schema::hasTable('notes'));
         $this->assertTrue(Schema::hasTable('transaction'));
         $this->assertTrue(Schema::hasTable('history'));
+        $this->assertTrue(Schema::hasColumn('claims', 'claimId'));
     }
 
     public function test_systemuser_has_the_auth_columns_added_after_the_dump(): void

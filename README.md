@@ -90,9 +90,17 @@ GitHub Actions runs this on every pull request and on pushes to `main`. The PHP 
 - `LoginTest`: guests visiting `/` are redirected to `/login`; `GET /login` returns 200; valid legacy MD5 credentials authenticate an office user, reset failed attempts, and upgrade the password to bcrypt
 - `LogoutTest`: guests cannot open protected pages; a logged-in user can log out and loses access afterwards
 - `AuthorizationTest`: an employee can open `/owners` and `/sales`; an employee cannot open `/users`; a suspended or non-office user cannot log in or stay in
+- `OwnerTest`: create/view a client with address, unique `stateId`, search, update, delete, and the history log entry
+- `SaleTest`: create/view a motor contract with vehicle and opening debit; reject unknown owner
+- `TransactionTest` / `TransactionServiceTest`: running remainder = previous + debit - credit
+- `ClaimAndNoteTest`: record and delete a claim and a note
+- `ReportTest`: expiring contracts, unpaid balances, production totals
+- `UserManagementTest`: administrator can create a user and cannot delete their own account
 - `LocaleTest`: Greek default, English cookie switch, unknown locale rejected, English/Greek lang files share the same keys
 
 Feature tests call the app in-process (`$this->get('/login')`). They do not open a browser or hit http://localhost:8081.
+
+Office CRUD tests extend `OfficeTestCase`. That class rebuilds the SQLite schema, creates one employee, and uses `actingAs()` so tests skip password hashing. Login hashing stays in `LoginTest` only.
 
 ## How the database is set up
 

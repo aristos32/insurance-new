@@ -23,27 +23,44 @@ use RuntimeException;
 trait CreatesLegacySchema
 {
     /**
-     * Drop and recreate the six tables used by the first unit-test slice.
+     * Drop and recreate the office tables used by feature tests.
      *
-     * Order matters: child tables (sale, transaction, claims) are dropped first so
-     * foreign keys do not block the drop. They are created in parent-first
-     * order for the same reason.
+     * Order matters: child tables are dropped first so foreign keys do not
+     * block the drop. They are created in parent-first order for the same reason.
+     *
+     * Sale show eager-loads vehicles, drivers, coverages, and product tables.
+     * Those tables stay empty unless a test inserts a row, but they must exist
+     * or /sales/{saleId} fails.
      */
     protected function createLegacySchema(): void
     {
         $this->guardAgainstRealDatabase();
 
         Schema::dropIfExists('transaction');
+        Schema::dropIfExists('vehicle');
+        Schema::dropIfExists('drivers');
+        Schema::dropIfExists('coveragesinpolicy');
+        Schema::dropIfExists('endorsement');
+        Schema::dropIfExists('medical');
+        Schema::dropIfExists('lifeins');
+        Schema::dropIfExists('propertyfire');
+        Schema::dropIfExists('employersliability');
+        Schema::dropIfExists('medicalinsuredperson');
         Schema::dropIfExists('sale');
         Schema::dropIfExists('claims');
+        Schema::dropIfExists('owneraddress');
+        Schema::dropIfExists('notes');
         Schema::dropIfExists('history');
         Schema::dropIfExists('owner');
         Schema::dropIfExists('systemuser');
 
         $this->createSystemUserTable();
         $this->createOwnerTable();
+        $this->createOwnerAddressTable();
         $this->createSaleTable();
+        $this->createSaleDetailTables();
         $this->createClaimsTable();
+        $this->createNotesTable();
         $this->createTransactionTable();
         $this->createHistoryTable();
     }
@@ -100,19 +117,108 @@ trait CreatesLegacySchema
     }
 
     /**
-     * Claims table for insurance claims.
+     * Correspondence address stored when an owner is created with a street.
+     */
+    private function createOwnerAddressTable(): void
+    {
+        Schema::create('owneraddress', function (Blueprint $table) {
+            $table->increments('addressId');
+            $table->string('addressType', 30)->nullable();
+            $table->string('street', 60)->nullable();
+            $table->string('areaCode', 10)->nullable();
+            $table->string('city', 20)->nullable();
+            $table->string('state', 20)->nullable();
+            $table->string('country', 50)->nullable();
+            $table->string('stateId', 20);
+            $table->foreign('stateId')->references('stateId')->on('owner')->cascadeOnDelete();
+        });
+    }
+
+    /**
+     * Claims table. Production keys claims by claimId, not Laravel's default id.
      */
     private function createClaimsTable(): void
     {
-        Schema::create('claims', function ($table) {
-            $table->increments('id');
-            $table->string('stateId', 20);
+        Schema::create('claims', function (Blueprint $table) {
+            $table->increments('claimId');
+            $table->integer('quoteId')->nullable();
+            $table->string('stateId', 20)->nullable();
+            $table->integer('amount');
+            $table->dateTime('claimDate')->nullable();
+            $table->string('description', 50)->nullable();
             $table->foreign('stateId')->references('stateId')->on('owner')->cascadeOnDelete();
-            $table->string('title', 100)->nullable();
-            $table->string('description', 255)->nullable();
-            $table->date('date')->nullable();
-            $table->string('status', 20)->nullable();
-            $table->timestamps();
+        });
+    }
+
+    /**
+     * Free-text notes attached to a client or contract.
+     */
+    private function createNotesTable(): void
+    {
+        Schema::create('notes', function (Blueprint $table) {
+            $table->increments('notesId');
+            $table->string('type', 20)->nullable();
+            $table->string('description', 50)->nullable();
+            $table->dateTime('entryDate')->nullable();
+            $table->string('parameterName', 20)->nullable();
+            $table->string('parameterValue', 20)->nullable();
+        });
+    }
+
+    /**
+     * Empty product tables loaded by the contract show page.
+     * Tests only insert a vehicle when a motor contract is created with a plate.
+     */
+    private function createSaleDetailTables(): void
+    {
+        Schema::create('vehicle', function (Blueprint $table) {
+            $table->string('regNumber', 10);
+            $table->string('vehicleType', 40);
+            $table->string('make', 20)->nullable();
+            $table->string('model', 70)->nullable();
+            $table->integer('cubicCapacity');
+            $table->integer('manufacturedYear');
+            $table->string('vehicleDesign', 15);
+            $table->string('saleId', 20);
+            $table->primary(['regNumber', 'saleId']);
+        });
+
+        Schema::create('drivers', function (Blueprint $table) {
+            $table->increments('driverId');
+            $table->string('saleId', 20);
+            $table->string('stateId', 20);
+        });
+
+        Schema::create('coveragesinpolicy', function (Blueprint $table) {
+            $table->string('saleId', 20);
+            $table->string('code', 50);
+            $table->primary(['saleId', 'code']);
+        });
+
+        Schema::create('endorsement', function (Blueprint $table) {
+            $table->string('saleId', 20);
+            $table->string('code', 30)->nullable();
+        });
+
+        Schema::create('medical', function (Blueprint $table) {
+            $table->string('saleId', 20)->primary();
+        });
+
+        Schema::create('lifeins', function (Blueprint $table) {
+            $table->string('saleId', 20)->primary();
+        });
+
+        Schema::create('propertyfire', function (Blueprint $table) {
+            $table->string('saleId', 20)->primary();
+        });
+
+        Schema::create('employersliability', function (Blueprint $table) {
+            $table->string('saleId', 20)->primary();
+        });
+
+        Schema::create('medicalinsuredperson', function (Blueprint $table) {
+            $table->increments('personId');
+            $table->string('saleId', 20);
         });
     }
 
