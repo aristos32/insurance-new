@@ -29,6 +29,7 @@
                 <dt>{{ __('common.email') }}</dt><dd>{{ $owner->email ?: '—' }}</dd>
                 <dt>{{ __('owners.profession') }}</dt><dd>{{ $owner->profession ?: '—' }}</dd>
                 <dt>{{ __('common.company') }}</dt><dd>{{ $owner->company ?: '—' }}</dd>
+                <dt>{{ __('owners.gender') }}</dt><dd>{{ \App\Enums\Gender::labelFor($owner->gender) }}</dd>
             </dl>
         </div>
         <div class="card p-3 mt-3">
