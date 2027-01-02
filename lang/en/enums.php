@@ -52,4 +52,8 @@ return [
     'address' => [
         'correspondenceaddress' => 'Correspondence',
     ],
+    'gender' => [
+        'male' => 'Male',
+        'female' => 'Female',
+    ],
 ];

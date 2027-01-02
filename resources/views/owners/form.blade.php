@@ -30,7 +30,14 @@
         </div>
         <div class="col-md-4"><label class="form-label">{{ __('owners.first_name') }}</label><input name="firstName" class="form-control" value="{{ old('firstName', $owner->firstName) }}"></div>
         <div class="col-md-4"><label class="form-label">{{ __('owners.last_name') }}</label><input name="lastName" class="form-control" value="{{ old('lastName', $owner->lastName) }}"></div>
-        <div class="col-md-4"><label class="form-label">{{ __('owners.gender') }}</label><input name="gender" class="form-control" value="{{ old('gender', $owner->gender) }}"></div>
+        <div class="col-md-4">
+            <label class="form-label">{{ __('owners.gender') }}</label>
+            <select name="gender" class="form-select">
+                @foreach(\App\Enums\Gender::cases() as $gender)
+                    <option value="{{ $gender->value }}" @selected(old('gender', $owner->gender)===$gender->value)>{{ $gender->label() }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="col-md-4"><label class="form-label">{{ __('owners.birth_date') }}</label><input type="date" name="birthDate" class="form-control" value="{{ old('birthDate', optional($owner->birthDate)->format('Y-m-d')) }}"></div>
         <div class="col-md-4"><label class="form-label">{{ __('owners.profession') }}</label><input name="profession" class="form-control" value="{{ old('profession', $owner->profession) }}"></div>
         <div class="col-md-4"><label class="form-label">{{ __('common.company') }}</label><input name="company" class="form-control" value="{{ old('company', $owner->company) }}"></div>

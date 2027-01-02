@@ -52,4 +52,8 @@ return [
     'address' => [
         'correspondenceaddress' => 'Αλληλογραφία',
     ],
+    'gender' => [
+        'male' => 'Άνδρας',
+        'female' => 'Γυναίκα',
+    ],
 ];
