@@ -21,6 +21,8 @@ Local Database(dbeaver):# DB_HOST=localhost / DB_DATABASE=onlinfi7_officekaterin
 
 ## Staging on a server (Docker)
 
+AWS steps, including `APP_KEY` and copy-paste notes, are in [DEPLOY.md](DEPLOY.md).
+
 Staging uses the same two containers as local development: the Laravel app and MySQL 8.4. The difference is the image. `compose.staging.yaml` builds the `production` Dockerfile stage, which copies the code into the image and runs `composer install --no-dev`. The source tree is not bind-mounted. MySQL stays on the same host for now; `DB_HOST` can later point at a separate database.
 
 On the server you need Docker, Compose, this repository, and the dump file. The dump is gitignored, so copy it separately.
